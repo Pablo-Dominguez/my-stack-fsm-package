@@ -13,3 +13,4 @@ haddock/
 *~
 *.kate-swp
 *.tar.gz
+stack.yaml.lock
