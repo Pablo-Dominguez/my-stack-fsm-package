@@ -205,12 +205,36 @@ overwrite a release).
 
 ```console
 $ # 1. bump version in package.yaml and add an entry to ChangeLog.md
-$ stack sdist          # build the tarball and validate it
-$ stack upload .       # prompts for your Hackage username and password
+$ stack sdist                            # build the tarball and validate it
+$ HACKAGE_KEY="$(cat ~/.hackage-token)" stack upload .
 ```
 
 `stack sdist` also copies the tarball to `dist/`, which is why that directory
-is ignored by git. Alternatively, without Stack:
+is ignored by git.
+
+### Uploading with an API token, not a password
+
+Create an API token on <https://hackage.haskell.org/users/account-management>
+(log in first) and export it as `HACKAGE_KEY`; `stack` sends it as an
+`X-ApiKey` header and skips the password prompt entirely.
+
+Passwords do not currently work with `stack upload`: Stack's HTTP Digest
+support probes the server with a request that carries no `User-Agent`, and
+Hackage's CSRF middleware
+([`CSRF.hs`](https://github.com/haskell/hackage-server/blob/master/src/Distribution/Server/Framework/CSRF.hs))
+answers any state-changing request with `403 Forbidden` unless it has a
+`Sec-Fetch-Site` header, an `Authorization` header, or one of a few
+whitelisted user agents (`cabal-install/`, `The Haskell Stack`,
+`hackage-cli/`, `curl/`). The digest probe therefore never sees the `401`
+challenge it needs, and the upload ends with
+
+```text
+Warning: No HTTP digest prompt found, this will probably fail.
+Error: [S-2256] authentification failure
+```
+
+An API token makes the request CSRF-exempt, so it works. If you prefer to
+upload without a token, use `cabal`, whose user agent is whitelisted:
 
 ```console
 $ cabal sdist
@@ -228,11 +252,25 @@ and, if you want to upload it by hand instead of letting Hackage build it:
 ```console
 $ cp -r "$(stack path --dist-dir)"/doc/html/FSM FSM-<version>-docs
 $ tar -c -z --format=ustar -f FSM-<version>-docs.tar.gz FSM-<version>-docs
-$ curl -X PUT -H 'Content-Type: application/x-tar' \
+$ curl -X PUT -H "X-ApiKey $HACKAGE_KEY" \
+       -H 'Content-Type: application/x-tar' \
        -H 'Content-Encoding: gzip' \
        --data-binary "@FSM-<version>-docs.tar.gz" \
-       "https://USERNAME:PASSWORD@hackage.haskell.org/package/FSM-<version>/candidate/docs"
+       "https://hackage.haskell.org/package/FSM-<version>/docs"
 ```
+
+The tarball must contain a single top level directory, `FSM-<version>-docs/`,
+whose `index.html` is the Haddock entry point. Use
+`.../package/FSM-<version>-candidate/docs` while the version is still a
+candidate. `cabal upload -d --publish dist-newstyle/.../*-docs.tar.gz` does the
+same upload for you.
+
+Hackage builds the documentation of a new release asynchronously: the package
+page shows `Docs pending` until the doc builder has run (minutes, sometimes
+longer when the queue is busy), and `Docs not available` plus a link to the
+build log if that build failed. `cabal haddock lib:FSM` reproduces the builder
+locally and prints the same report of undocumented exports, so a clean local
+run is a good predictor of a successful Hackage build.
 
 Useful references: the [Cabal user guide](https://cabal.readthedocs.io/en/stable/),
 the [Haddock manual](https://haskell-haddock.readthedocs.io/) and the
