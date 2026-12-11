@@ -76,6 +76,26 @@ demoInfo =
         )
     )
 
+-- | The four state automaton of exercise 5: @p@ and @q@ in state 1, @r@ in
+-- state 2, @p@ and @t@ in state 3, @q@ and @r@ in state 4.
+exercise5Automaton :: Automata
+exercise5Automaton = createAutomata 4 "ab" 1 (M.fromLists [[2, 4], [2, 3], [1, 4], [1, 0]]) [1, 3]
+
+exercise5Info :: AutomataInfo (CTL String)
+exercise5Info =
+  fromlsStateInfo 1 [("p", Atom "p"), ("q", Atom "q")]
+    ( Just
+        ( fromlsStateInfo 2
+            [("r", Atom "r")]
+            ( Just
+                ( fromlsStateInfo 3
+                    [("p", Atom "p"), ("t", Atom "t")]
+                    (Just (fromlsStateInfo 4 [("q", Atom "q"), ("r", Atom "r")] Nothing))
+                )
+            )
+        )
+    )
+
 allTrue :: Map.Map Int Bool
 allTrue = Map.fromList [(1, True), (2, True), (3, True)]
 
@@ -134,7 +154,6 @@ spec = do
         1
         `shouldBe` ["a", "b"]
 
-
   describe "FSM.Logic" $ do
     it "labels exactly the states where the atom holds" $
       checkCTL (Atom "p") cycleAutomaton cycleInfo
@@ -164,6 +183,22 @@ spec = do
         `shouldBe` Map.fromList [(1, True), (2, False), (3, False)]
       modelsCTL (And (Atom "p") (Atom "q")) demoAutomaton demoInfo `shouldBe` True
 
+      checkCTL (EU (And (Atom "p") (Atom "q")) (Atom "r")) demoAutomaton demoInfo
+        `shouldBe` allTrue
+      checkCTL (AU (Atom "p") (Atom "r")) demoAutomaton demoInfo `shouldBe` allTrue
+
+    it "reproduces the four state example of exercise 5" $ do
+      modelsCTL (AF (Atom "t")) exercise5Automaton exercise5Info `shouldBe` False
+      modelsCTL (AG (EF (Or (Atom "p") (Atom "r")))) exercise5Automaton exercise5Info
+        `shouldBe` True
+      modelsCTL (EX (EX (Atom "r"))) exercise5Automaton exercise5Info `shouldBe` True
+      modelsCTL (AG (AF (Atom "q"))) exercise5Automaton exercise5Info `shouldBe` False
+      modelsCTL
+        (AF (Atom "t"))
+        (changeInitialState exercise5Automaton 2)
+        exercise5Info
+        `shouldBe` False
+
     it "folds modelsCTL over a list of formulas" $
       checkFormulas cycleAutomaton cycleInfo [Atom "p", CTrue, CFalse] []
         `shouldBe` [True, True, False]
@@ -183,7 +218,6 @@ spec = do
 
 main :: IO ()
 main = hspec spec
-
 
 -- * QuickCheck generators
 

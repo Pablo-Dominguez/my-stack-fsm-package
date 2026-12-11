@@ -8,7 +8,8 @@ checker by hand, and the release checklist.
 ## Building
 
 The project is a normal Haskell project, buildable with either Stack or Cabal.
-Any GHC from 8.6 up to 9.6 should work; CI uses GHC 9.6 (Stackage LTS 22).
+Any GHC from 8.8 onwards should work (`base >= 4.13` in `package.yaml`); CI uses
+GHC 9.6 (Stackage LTS 22).
 
 ```console
 $ stack build

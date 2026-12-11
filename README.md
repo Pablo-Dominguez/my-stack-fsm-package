@@ -22,8 +22,9 @@ $ stack build && stack run FSM-example
 $ cabal install FSM            # or: stack install FSM
 ```
 
-The package depends only on `base`, `containers`, `matrix` and `vector`, and
-builds with GHC 8.6 to 9.6 (the CI configuration uses GHC 9.6, Stackage LTS 22).
+The package depends only on `base`, `containers`, `matrix` and `vector` and
+builds with any GHC that provides `base >= 4.13` (GHC 8.8 onwards); the CI
+configuration uses GHC 9.6 (Stackage LTS 22).
 
 ## Modules
 
