@@ -1,3 +1,15 @@
+# Build artefacts
 .stack-work/
-my-fsm-stack-package.cabal
+dist-newstyle/
+dist/
+.ghc.environment.*
+cabal.project.local
+
+# Generated documentation: Hackage serves it for released versions
+docs/
+haddock/
+
+# Editor and archive leftovers
 *~
+*.kate-swp
+*.tar.gz

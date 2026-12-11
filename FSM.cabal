@@ -1,27 +1,28 @@
-cabal-version: 1.12
+cabal-version: 2.2
 
--- This file has been generated from package.yaml by hpack version 0.31.2.
+-- This file has been generated from package.yaml by hpack version 0.39.6.
 --
 -- see: https://github.com/sol/hpack
---
--- hash: fe188947cbf6cfabbd09d7ce88601c5e5e53a462619fa621cd19b37804881f19
 
 name:           FSM
-version:        1.0.0
-synopsis:       Basic concepts of finite state machines.
+version:        1.0.1
+synopsis:       CTL model checking over finite state machines
 description:    Please see the README on GitHub at <https://github.com/Pablo-Dominguez/my-stack-fsm-package#readme>
-category:       FSM
+category:       Model Checking
 homepage:       https://github.com/Pablo-Dominguez/my-stack-fsm-package#readme
 bug-reports:    https://github.com/Pablo-Dominguez/my-stack-fsm-package/issues
-author:         Pablo Dominguez
-maintainer:     pabdombal@alum.us.es
-copyright:      2020 Pablo Dominguez
-license:        BSD3
+author:         Pablo Domínguez Balbás
+maintainer:     Pablo Domínguez Balbás <pabdombal@alum.us.es>
+copyright:      2020 Pablo Domínguez Balbás
+license:        BSD-3-Clause
 license-file:   LICENSE
 build-type:     Simple
 extra-source-files:
+    figures/real-tom.png
+extra-doc-files:
     README.md
     ChangeLog.md
+    CONTRIBUTING.md
 
 source-repository head
   type: git
@@ -30,15 +31,54 @@ source-repository head
 library
   other-modules:
       Paths_FSM
+  autogen-modules:
+      Paths_FSM
   hs-source-dirs:
       src
   build-depends:
       base >=4.13 && <5
-    , containers >=0.5
+    , containers >=0.5 && <0.8
     , matrix >=0.3.6 && <0.4
-    , vector >=0.12.1 && <0.13
+    , vector >=0.12.1 && <0.14
   default-language: Haskell2010
   exposed-modules:
-    FSM.Automata
-    FSM.States
-    FSM.Logic
+      FSM.Automata
+      FSM.Logic
+      FSM.States
+
+executable FSM-example
+  main-is: Main.hs
+  other-modules:
+      Paths_FSM
+  autogen-modules:
+      Paths_FSM
+  hs-source-dirs:
+      app
+  ghc-options: -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      FSM
+    , base >=4.13 && <5
+    , containers >=0.5 && <0.8
+    , matrix >=0.3.6 && <0.4
+    , vector >=0.12.1 && <0.14
+  default-language: Haskell2010
+
+test-suite FSM-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      Paths_FSM
+  autogen-modules:
+      Paths_FSM
+  hs-source-dirs:
+      test
+  ghc-options: -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      FSM
+    , QuickCheck >=2.13
+    , base >=4.13 && <5
+    , containers >=0.5 && <0.8
+    , hspec >=2.7
+    , matrix >=0.3.6 && <0.4
+    , vector >=0.12.1 && <0.14
+  default-language: Haskell2010

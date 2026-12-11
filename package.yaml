@@ -1,18 +1,22 @@
 name:                FSM
-version:             0.0.2.0
+version:             1.0.1
 github:              "Pablo-Dominguez/my-stack-fsm-package"
-license:             BSD3
-author:              "Pablo Dominguez"
-maintainer:          "pabdombal@alum.us.es"
-copyright:           "2020 Pablo Dominguez"
+license:             BSD-3-Clause
+author:              "Pablo Domínguez Balbás"
+maintainer:          "Pablo Domínguez Balbás <pabdombal@alum.us.es>"
+copyright:           "2020 Pablo Domínguez Balbás"
 
 extra-source-files:
+- figures/real-tom.png
+
+extra-doc-files:
 - README.md
 - ChangeLog.md
+- CONTRIBUTING.md
 
 # Metadata used when publishing your package
-synopsis: Basic concepts of finite state machines.
-category: FSM
+synopsis:            CTL model checking over finite state machines
+category:            Model Checking
 
 # To avoid duplicated efforts in documentation and dealing with the
 # complications of embedding Haddock markup inside cabal files, it is
@@ -21,11 +25,35 @@ description:         Please see the README on GitHub at <https://github.com/Pabl
 
 dependencies:
 - base >= 4.13 && < 5
-- containers >= 0.5
+- containers >= 0.5 && < 0.8
 - matrix >= 0.3.6 && < 0.4
-- vector >= 0.12.1 && < 0.13
+- vector >= 0.12.1 && < 0.14
 
 library:
   source-dirs: src
+
+executables:
+  FSM-example:
+    main:                Main.hs
+    source-dirs:         app
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    dependencies:
+    - FSM
+
+tests:
+  FSM-test:
+    main:                Spec.hs
+    source-dirs:         test
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    dependencies:
+    - FSM
+    - hspec >= 2.7
+    - QuickCheck >= 2.13
 
 

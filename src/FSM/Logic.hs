@@ -106,9 +106,12 @@ instance Eq a => Eq (LTL a) where
 -- @ 
 --
 checkCTL :: Eq a => CTL a -> Automata -> AutomataInfo (CTL a) -> Map.Map Int Bool
-checkCTL CTrue tom info = 
+checkCTL CTrue tom _ =
     let states = (toList (getStates tom))
     in Map.fromList [(x,True) | x <- states]
+checkCTL CFalse tom _ =
+    let states = (toList (getStates tom))
+    in Map.fromList [(x,False) | x <- states]
 checkCTL (Atom a) tom info =
     let states = (toList (getStates tom))
     in checkCTLauxAtom (Atom a) info tom states Map.empty
